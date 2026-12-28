@@ -435,6 +435,27 @@
       <section id="tab-add" class="tab-panel space-y-4">
         <div id="entryCard" class="bg-white rounded-3xl p-4 shadow-card border-2 border-emerald-500/30 transition-colors duration-200">
 
+          <!-- Smart Arabic Voice Entry -->
+          <div id="voiceEntryBox" class="mb-3.5 rounded-2xl bg-gradient-to-l from-slate-900 to-[#112A36] text-white p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-400"></i>
+                  <span>تسجيل سريع بالصوت</span>
+                </div>
+                <div id="voiceStatusText" class="text-[10px] text-slate-300 mt-0.5 truncate">مثال: "جمال استلم 20 ألف من شركة دهب"</div>
+              </div>
+              <button id="voiceMicBtn" type="button"
+                class="h-10 px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 active:scale-95 transition shrink-0">
+                <i id="voiceMicIcon" data-lucide="mic" class="w-4 h-4"></i>
+                <span id="voiceMicLabel">تكلّم</span>
+              </button>
+            </div>
+            <div id="voiceTranscriptWrap" class="hidden pt-2 border-t border-white/10">
+              <div id="voiceTranscriptText" class="text-[11px] text-emerald-200 font-semibold leading-relaxed"></div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mb-4">
             <button id="modeExpenseBtn" type="button"
               class="h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
@@ -1917,6 +1938,231 @@ function doPost(e) {
       lucide.createIcons();
     }
 
+    // ==================== SMART VOICE ENTRY (ar-EG) ====================
+    let voiceRecognition = null;
+    let isVoiceListening = false;
+
+    function normalizeArabicText(s) {
+      const eastern = '٠١٢٣٤٥٦٧٨٩';
+      let out = String(s || '');
+      for (let i = 0; i < 10; i++) out = out.replace(new RegExp(eastern[i], 'g'), String(i));
+      out = out.replace(/[٬,]/g, '');
+      out = out.replace(/أ|إ|آ/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+      return out.replace(/\s+/g, ' ').trim();
+    }
+
+    function extractArabicAmount(normText) {
+      // e.g. "20 الف" / "20الف" / "20.5 الف" / "20 الاف"
+      let m = normText.match(/(\d+(?:\.\d+)?)\s*(?:الف|الاف|الوف)/);
+      if (m) {
+        let base = parseFloat(m[1]) * 1000;
+        if (normText.includes('ونص')) base += 500;
+        return base;
+      }
+      // "الفين ونص" / "الفين"
+      if (/الفين\s*ونص/.test(normText)) return 2500;
+      if (/الفين/.test(normText)) return 2000;
+      if (/الف\s*ونص/.test(normText)) return 1500;
+      if (/\bالف\b/.test(normText)) return 1000;
+      if (/نص\s*مليون/.test(normText)) return 500000;
+      if (/ربع\s*مليون/.test(normText)) return 250000;
+
+      // Standard numbers like 20000, 1500, 350.5
+      m = normText.match(/\d+(?:\.\d+)?/);
+      if (m) return parseFloat(m[0]);
+
+      // Spoken Egyptian hundreds fallback
+      const words = {
+        'تسعميه': 900, 'تسعمائه': 900, 'تمنميه': 800, 'سبعميه': 700,
+        'ستميه': 600, 'خمسميه': 500, 'ربعميه': 400, 'تلتميه': 300,
+        'ميتين': 200, 'مائتين': 200, 'ميه': 100, 'مائه': 100
+      };
+      for (const [w, val] of Object.entries(words)) {
+        if (normText.includes(w)) return val;
+      }
+      return 0;
+    }
+
+    function guessCategoryId(normText) {
+      // First check direct match against user's category names
+      for (const c of state.categories) {
+        const cn = normalizeArabicText(c.name);
+        const parts = cn.split(' ').filter(w => w.length >= 3);
+        if (parts.some(p => normText.includes(p))) return c.id;
+      }
+      const keywordMap = [
+        { keys: ['ايجار', 'كهربا', 'مياه', 'ميه', 'غاز', 'نت', 'انترنت', 'مرافق', 'فاتوره', 'تليفون', 'شقه', 'مكتب'], match: 'ايجار' },
+        { keys: ['راتب', 'رواتب', 'مرتب', 'مرتبات', 'مكافاه', 'سلفه', 'عموله', 'حوافز', 'بونص'], match: 'رواتب' },
+        { keys: ['ورق', 'طباعه', 'حبر', 'مستلزمات', 'شراء', 'اشترينا', 'مشتريات', 'ادوات', 'بوفيه', 'قهوه', 'شاي', 'نظافه'], match: 'مشتريات' },
+        { keys: ['نقل', 'انتقال', 'مواصلات', 'اوبر', 'تاكسي', 'توصيل', 'شحن', 'بنزين', 'سفر', 'مندوب'], match: 'نقل' }
+      ];
+      for (const group of keywordMap) {
+        if (group.keys.some(k => normText.includes(k))) {
+          const found = state.categories.find(c => normalizeArabicText(c.name).includes(group.match));
+          if (found) return found.id;
+        }
+      }
+      return state.categories[state.categories.length - 1]?.id || state.categories[0]?.id;
+    }
+
+    function parseArabicVoiceEntry(rawTranscript) {
+      const original = String(rawTranscript || '').trim();
+      const norm = normalizeArabicText(original);
+      const amount = extractArabicAmount(norm);
+
+      // Date detection (defaults to today; switches to yesterday if spoken)
+      let date = getTodayISO();
+      if (norm.includes('امبارح') || norm.includes('امس')) {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      const incomeKeys = ['استلم', 'استلام', 'مورد', 'وارد', 'قبض', 'تحصيل', 'دفعت', 'حول لنا', 'حولت لنا', 'من شركه'];
+      const expenseKeys = ['صرف', 'صرفنا', 'مصروف', 'دفعنا', 'اشترينا', 'اشتري', 'شراء', 'فاتوره', 'ايجار', 'مواصلات', 'توصيل', 'رواتب', 'مرتب', 'كهربا', 'بوفيه', 'مستلزمات'];
+
+      const isIncome = incomeKeys.some(k => norm.includes(k)) && !expenseKeys.some(k => norm.includes(k) && k !== 'دفعت');
+
+      if (isIncome) {
+        let receiver = '';
+        let company = '';
+
+        // Example: "جمال استلم 20 الف من شركه دهب"
+        const recMatch = original.match(/^(.+?)\s+(?:استلم|استلام|قبض|حصّل|حصل)/);
+        if (recMatch && recMatch[1]) {
+          receiver = recMatch[1].replace(/^(مبلغ|وارد|مورد)\s+/, '').trim();
+        }
+        const compMatch = original.match(/\s+من\s+(.+?)(?:\s+(?:امبارح|امس|النهارده|اليوم))?$/);
+        if (compMatch && compMatch[1]) {
+          company = compMatch[1].trim();
+        }
+
+        return {
+          type: 'income',
+          amount,
+          date,
+          receiver: receiver || (state.currentUser ? state.currentUser.name : ''),
+          company: company || original
+        };
+      } else {
+        let recipient = '';
+        let details = original
+          .replace(/(?:امبارح|امس|النهارده|اليوم)/g, '')
+          .replace(/جنيه|جنيها|ج\.م|ريال|دولار/g, '')
+          .trim();
+
+        const recMatch = original.match(/\s+(?:لـ|ل|الي|إلى|عند)\s+([^\d]+?)(?:\s+(?:امبارح|امس|النهارده|اليوم))?$/);
+        if (recMatch && recMatch[1]) {
+          recipient = recMatch[1].trim();
+        }
+
+        return {
+          type: 'expense',
+          amount,
+          date,
+          categoryId: guessCategoryId(norm),
+          details,
+          recipient
+        };
+      }
+    }
+
+    function applyVoiceResult(transcript) {
+      const parsed = parseArabicVoiceEntry(transcript);
+      entryMode = parsed.type;
+      editingTxId = null;
+
+      if (parsed.amount > 0) document.getElementById('amountInput').value = parsed.amount;
+      document.getElementById('dateInput').value = parsed.date;
+      document.getElementById('dateDisplayLabel').textContent = formatArabicDate(parsed.date);
+
+      if (parsed.type === 'income') {
+        document.getElementById('incomeReceiverInput').value = parsed.receiver || '';
+        document.getElementById('incomeCompanyInput').value = parsed.company || '';
+      } else {
+        if (parsed.categoryId) selectedCategoryId = parsed.categoryId;
+        document.getElementById('expenseDetailsInput').value = parsed.details || '';
+        document.getElementById('expenseRecipientInput').value = parsed.recipient || '';
+      }
+
+      renderEntryForm();
+      const wrap = document.getElementById('voiceTranscriptWrap');
+      const txt = document.getElementById('voiceTranscriptText');
+      wrap.classList.remove('hidden');
+      txt.textContent = `المسموع: "${transcript}"`;
+      document.getElementById('voiceStatusText').textContent =
+        parsed.amount > 0
+          ? 'تم تعبئة البيانات — راجعها واضغط حفظ ✓'
+          : 'تم تحويل الصوت لنص — أكمل المبلغ واضغط حفظ';
+      showToast(parsed.type === 'income' ? 'تم التعرف كمبلغ وارد — راجع واضغط حفظ ✓' : 'تم التعرف كمصروف — راجع واضغط حفظ ✓');
+    }
+
+    function toggleVoiceListening() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('متصفحك لا يدعم الإدخال الصوتي — جرّب Chrome أو Safari', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('voiceMicBtn');
+      const lbl = document.getElementById('voiceMicLabel');
+      const status = document.getElementById('voiceStatusText');
+
+      if (isVoiceListening && voiceRecognition) {
+        voiceRecognition.stop();
+        return;
+      }
+
+      try {
+        voiceRecognition = new SpeechRec();
+        voiceRecognition.lang = 'ar-EG';
+        voiceRecognition.interimResults = true;
+        voiceRecognition.continuous = false;
+        voiceRecognition.maxAlternatives = 1;
+
+        let finalTranscript = '';
+
+        voiceRecognition.onstart = () => {
+          isVoiceListening = true;
+          btn.className = 'h-10 px-3.5 rounded-xl bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition shrink-0 animate-pulse';
+          lbl.textContent = 'إيقاف';
+          status.textContent = 'جاري الاستماع... تكلّم الآن';
+          document.getElementById('voiceTranscriptWrap').classList.remove('hidden');
+          document.getElementById('voiceTranscriptText').textContent = '';
+        };
+
+        voiceRecognition.onresult = event => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += t + ' ';
+            else interim += t;
+          }
+          document.getElementById('voiceTranscriptText').textContent = `"${(finalTranscript + interim).trim()}"`;
+        };
+
+        voiceRecognition.onerror = e => {
+          status.textContent = e.error === 'not-allowed'
+            ? 'اسمح للمتصفح باستخدام الميكروفون'
+            : 'لم أسمع بوضوح — جرّب مرة تانية';
+          showToast('تعذّر التسجيل الصوتي', 'error');
+        };
+
+        voiceRecognition.onend = () => {
+          isVoiceListening = false;
+          btn.className = 'h-10 px-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 active:scale-95 transition shrink-0';
+          lbl.textContent = 'تكلّم';
+          const clean = finalTranscript.trim();
+          if (clean) applyVoiceResult(clean);
+        };
+
+        voiceRecognition.start();
+      } catch (err) {
+        isVoiceListening = false;
+        showToast('تعذّر تشغيل الميكروفون', 'error');
+      }
+    }
+
     // ==================== EVENTS ====================
     function bindEvents() {
       // Login
@@ -1968,6 +2214,9 @@ function doPost(e) {
         if (hasLiveBackend()) await pushActionToSheet({ action: 'clearSample' });
         showToast('تم مسح البيانات التجريبية والبدء من الصفر');
       });
+
+      // Voice Entry
+      document.getElementById('voiceMicBtn').addEventListener('click', toggleVoiceListening);
 
       // Mode Toggle
       document.getElementById('modeExpenseBtn').addEventListener('click', () => { entryMode = 'expense'; renderEntryForm(); });
