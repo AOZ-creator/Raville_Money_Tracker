@@ -299,6 +299,20 @@
         </div>
       </div>
 
+      <!-- Module Switcher (Admin 1807 ONLY - hidden for Viewer 0000) -->
+      <div id="moduleSwitcherWrap" class="hidden mt-3 grid grid-cols-2 gap-1.5 bg-white/10 border border-white/15 rounded-2xl p-1">
+        <button id="switchOfficeBtn" type="button"
+          class="h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition bg-emerald-500 text-slate-950 shadow-sm">
+          <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+          <span>حسابات المكتب</span>
+        </button>
+        <button id="switchSolarBtn" type="button"
+          class="h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-200 hover:bg-white/10">
+          <i data-lucide="fuel" class="w-3.5 h-3.5"></i>
+          <span>حسابات السولار</span>
+        </button>
+      </div>
+
       <!-- Month Selector -->
       <div class="mt-3.5 flex items-center justify-between bg-white/10 border border-white/12 rounded-2xl px-2 py-1.5">
         <button id="prevMonthBtn" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-white/10 active:scale-90 transition">
@@ -331,7 +345,7 @@
       <section id="tab-summary" class="tab-panel active space-y-4">
 
         <!-- Hero Closing Balance Card -->
-        <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-[#12203A] to-[#0C3532] text-white p-5 shadow-card relative overflow-hidden">
+        <div id="heroBalanceCard" class="rounded-3xl bg-gradient-to-br from-slate-900 via-[#12203A] to-[#0C3532] text-white p-5 shadow-card relative overflow-hidden transition-all">
           <div class="absolute -left-8 -top-8 w-32 h-32 rounded-full bg-emerald-500/15 blur-2xl"></div>
           <div class="absolute -right-6 -bottom-10 w-28 h-28 rounded-full bg-sky-500/15 blur-2xl"></div>
 
@@ -370,11 +384,11 @@
                 <div id="kpiOpeningBalance" class="text-xs font-bold text-amber-300 mt-0.5 num-tabular">0.00</div>
               </button>
               <div class="text-right border-r border-white/12 pr-2">
-                <div class="text-[10px] text-slate-300">إجمالي المورد</div>
+                <div id="kpiIncomeLabel" class="text-[10px] text-slate-300">إجمالي المورد</div>
                 <div id="kpiTotalIncome" class="text-xs font-bold text-emerald-300 mt-0.5 num-tabular">0.00</div>
               </div>
               <div class="text-right border-r border-white/12 pr-2">
-                <div class="text-[10px] text-slate-300">إجمالي المصروف</div>
+                <div id="kpiExpenseLabel" class="text-[10px] text-slate-300">إجمالي المصروف</div>
                 <div id="kpiTotalExpense" class="text-xs font-bold text-rose-300 mt-0.5 num-tabular">0.00</div>
               </div>
             </div>
@@ -386,12 +400,12 @@
           <button id="quickAddIncomeBtn" type="button"
             class="bg-emerald-600 text-white rounded-2xl p-3 flex items-center justify-center gap-2 font-bold text-xs shadow-sm active:scale-[0.97] transition">
             <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
-            <span>تسجيل مبلغ مورد</span>
+            <span id="quickAddIncomeLabel">تسجيل مبلغ مورد</span>
           </button>
           <button id="quickAddExpenseBtn" type="button"
             class="bg-rose-600 text-white rounded-2xl p-3 flex items-center justify-center gap-2 font-bold text-xs shadow-sm active:scale-[0.97] transition">
             <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-            <span>تسجيل مصروف</span>
+            <span id="quickAddExpenseLabel">تسجيل مصروف</span>
           </button>
         </div>
 
@@ -399,8 +413,8 @@
         <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">ملخص المصروفات حسب الفئة</h2>
-              <p class="text-[11px] text-slate-500">اضغط على أي فئة لعرض تفاصيلها في السجل</p>
+              <h2 id="breakdownCardTitle" class="text-sm font-bold text-slate-900">ملخص المصروفات حسب الفئة</h2>
+              <p id="breakdownCardSubtitle" class="text-[11px] text-slate-500">اضغط على أي فئة لعرض تفاصيلها في السجل</p>
             </div>
             <span id="categoryCountBadge" class="text-[10px] font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-600">5 فئات</span>
           </div>
@@ -410,7 +424,7 @@
         <!-- Expense Distribution Chart -->
         <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100">
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-sm font-bold text-slate-900">توزيع المصروفات البياني</h2>
+            <h2 id="donutChartTitle" class="text-sm font-bold text-slate-900">توزيع المصروفات البياني</h2>
             <span id="chartTotalTag" class="text-[11px] font-bold text-slate-500 num-tabular">0</span>
           </div>
           <div class="relative h-56 w-full">
@@ -460,12 +474,12 @@
             <button id="modeExpenseBtn" type="button"
               class="h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
               <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-              <span>مصروف</span>
+              <span id="modeExpenseLabel">مصروف</span>
             </button>
             <button id="modeIncomeBtn" type="button"
               class="h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
               <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
-              <span>مبلغ وارد (مورد)</span>
+              <span id="modeIncomeLabel">مبلغ وارد (مورد)</span>
             </button>
           </div>
 
@@ -557,6 +571,57 @@
                 <input id="incomeReceiverInput" type="text" list="receiverSuggestions" placeholder="يُملأ تلقائياً باسمك"
                   class="w-full h-11 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 text-sm focus:outline-none focus:border-emerald-500" />
                 <datalist id="receiverSuggestions"></datalist>
+              </div>
+            </div>
+
+            <!-- Solar Expense Fields (فواتير السولار) -->
+            <div id="solarExpenseFields" class="hidden space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">العربية / المعدة</label>
+                  <input id="solarVehicleInput" type="text" list="solarVehicleSuggestions" placeholder="مثال: نقل 1 / حفار"
+                    class="w-full h-11 rounded-2xl bg-slate-50 border border-slate-200 px-3 text-xs focus:outline-none focus:border-amber-500" />
+                  <datalist id="solarVehicleSuggestions"></datalist>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">عدد اللترات (اختياري)</label>
+                  <input id="solarLitersInput" type="number" step="0.1" inputmode="decimal" placeholder="مثال: 200"
+                    class="w-full h-11 rounded-2xl bg-slate-50 border border-slate-200 px-3 text-xs num-tabular text-center focus:outline-none focus:border-amber-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">المحطة / المورد (اختياري)</label>
+                <input id="solarStationInput" type="text" list="solarStationSuggestions" placeholder="مثال: محطة التعاون / وطنية"
+                  class="w-full h-11 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 text-sm focus:outline-none focus:border-amber-500" />
+                <datalist id="solarStationSuggestions"></datalist>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل / رقم الفاتورة</label>
+                <input id="solarDetailsInput" type="text" placeholder="مثال: فاتورة رقم 412 - تفويل موقع"
+                  class="w-full h-11 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 text-sm focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستلم (السائق / الموظف)</label>
+                <input id="solarRecipientInput" type="text" list="recipientSuggestions" placeholder="مثال: محمد حسن"
+                  class="w-full h-11 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 text-sm focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+
+            <!-- Solar Income Fields (وارد السولار) -->
+            <div id="solarIncomeFields" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-2">مصدر التمويل (بداية / بنيان / النيل / فريندز...)</label>
+                <div id="solarSourcePickerGrid" class="grid grid-cols-2 gap-2"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الموظف الذي استلم</label>
+                <input id="solarReceiverInput" type="text" list="receiverSuggestions" placeholder="يُملأ تلقائياً باسمك"
+                  class="w-full h-11 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 text-sm focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات (اختياري)</label>
+                <input id="solarNotesInput" type="text" placeholder="مثال: دفعة سولار شهر يناير"
+                  class="w-full h-11 rounded-2xl bg-slate-50 border border-slate-200 px-3.5 text-sm focus:outline-none focus:border-amber-500" />
               </div>
             </div>
 
@@ -652,6 +717,33 @@
 
           <button id="saveCategoriesBtn" type="button" class="w-full h-10 rounded-xl bg-slate-900 text-white text-xs font-bold active:scale-[0.98] transition">
             حفظ وتحديث في الشيت
+          </button>
+        </div>
+
+        <!-- Solar Funding Sources Card -->
+        <div class="bg-white rounded-3xl p-4 shadow-card border border-amber-200/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="fuel" class="w-4 h-4 text-amber-600"></i>
+              مصادر تمويل السولار
+            </h3>
+            <span id="solarSourceCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">4 مصادر</span>
+          </div>
+          <p class="text-[11px] text-slate-500">تتحدّث أسماء المصادر مباشرة في ورقة <strong>إعدادات السولار</strong> داخل شيت Google:</p>
+          <div id="solarSourcesSettingsList" class="space-y-2"></div>
+
+          <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
+            <input id="newSolarSourceInput" type="text" placeholder="اسم المصدر الجديد..."
+              class="flex-1 h-9 rounded-xl bg-amber-50/50 border border-amber-200 px-3 text-xs font-bold focus:outline-none focus:border-amber-500" />
+            <button id="addSolarSourceBtn" type="button"
+              class="h-9 px-3 rounded-xl bg-amber-600 text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>إضافة</span>
+            </button>
+          </div>
+
+          <button id="saveSolarSourcesBtn" type="button" class="w-full h-10 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold active:scale-[0.98] transition">
+            حفظ وتحديث مصادر السولار في الشيت
           </button>
         </div>
       </section>
@@ -931,6 +1023,13 @@ function doPost(e) {
       { color: '#DB2777', bg: '#FDF2F8', border: '#FBCFE8', icon: 'sparkles' }
     ];
 
+    const DEFAULT_SOLAR_SOURCES = [
+      { id: 'src1', name: 'بداية', color: '#D97706', bg: '#FFFBEB', border: '#FDE68A', icon: 'fuel' },
+      { id: 'src2', name: 'بنيان', color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE', icon: 'building-2' },
+      { id: 'src3', name: 'النيل', color: '#059669', bg: '#ECFDF5', border: '#A7F3D0', icon: 'waves' },
+      { id: 'src4', name: 'فريندز', color: '#7C3AED', bg: '#F5F3FF', border: '#DDD6FE', icon: 'handshake' }
+    ];
+
     function getTodayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -952,6 +1051,9 @@ function doPost(e) {
         autoPoll: true,
         categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
         openingBalances: { [ym]: 15000 },
+        solarSources: DEFAULT_SOLAR_SOURCES.map(s => ({ ...s })),
+        solarOpeningBalances: {},
+        solarTransactions: [],
         isSampleActive: true,
         transactions: [
           {
@@ -1004,7 +1106,9 @@ function doPost(e) {
     // ==================== STATE ====================
     let state = loadState();
     let entryMode = 'expense';
+    let activeModule = 'office'; // 'office' | 'solar'
     let selectedCategoryId = state.categories[0].id;
+    let selectedSolarSourceId = (state.solarSources && state.solarSources[0]) ? state.solarSources[0].id : 'src1';
     let activeMonthKey = getMonthKey(getTodayISO());
     let ledgerFilter = 'all';
     let editingTxId = null;
@@ -1029,7 +1133,6 @@ function doPost(e) {
               categories: Array.isArray(parsed.categories) && parsed.categories.length >= 1
                 ? parsed.categories
                 : DEFAULT_CATEGORIES.map(c => ({ ...c })),
-              apiUrl: parsed.apiUrl || 'https://script.google.com/macros/s/AKfycbzPXCq-Y4Bb4r9i9EKm9JTFmCgdb_vtGwq3ln8sk8gVEq2yCUCky6egXO3Yezs3pOJV/exec',
               openingBalances: parsed.openingBalances || {}
             };
           }
@@ -1056,7 +1159,11 @@ function doPost(e) {
       const openingPencil = document.getElementById('openingPencilIcon');
       const sampleBanner = document.getElementById('sampleBanner');
       const syncHeaderBtn = document.getElementById('syncHeaderBtn');
+      const modSwitch = document.getElementById('moduleSwitcherWrap');
 
+      if (!admin) activeModule = 'office';
+      if (modSwitch) modSwitch.classList.toggle('hidden', !admin);
+      updateModuleSwitcherUI();
       if (roleBadge) roleBadge.classList.toggle('hidden', admin);
       if (quickRow) quickRow.classList.toggle('hidden', !admin);
       if (fabWrap) fabWrap.classList.toggle('hidden', !admin);
@@ -1182,12 +1289,70 @@ function doPost(e) {
       }
     }
 
+    function isSolar() {
+      return isAdmin() && activeModule === 'solar';
+    }
+
+    function getSolarSource(id) {
+      const list = state.solarSources || DEFAULT_SOLAR_SOURCES;
+      return list.find(s => s.id === id) || list[0];
+    }
+
+    function mergeSolarSourceStyles(remoteSrcs) {
+      if (!Array.isArray(remoteSrcs) || remoteSrcs.length === 0) return state.solarSources;
+      return remoteSrcs.map((rs, i) => {
+        const preset = CATEGORY_PALETTE[i % CATEGORY_PALETTE.length];
+        return {
+          ...preset,
+          icon: (DEFAULT_SOLAR_SOURCES[i] && DEFAULT_SOLAR_SOURCES[i].icon) || 'fuel',
+          id: rs.id || ('src_' + (i + 1)),
+          name: rs.name || ('مصدر ' + (i + 1)),
+          color: rs.color || preset.color
+        };
+      });
+    }
+
+    function updateModuleSwitcherUI() {
+      const oBtn = document.getElementById('switchOfficeBtn');
+      const sBtn = document.getElementById('switchSolarBtn');
+      const header = document.querySelector('.glass-header');
+      const fab = document.getElementById('fabAddBtn');
+      if (!oBtn || !sBtn) return;
+
+      if (isSolar()) {
+        sBtn.className = 'h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition bg-amber-500 text-slate-950 shadow-sm';
+        oBtn.className = 'h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-200 hover:bg-white/10';
+        if (header) header.style.background = 'linear-gradient(135deg, #1C1206 0%, #3B230B 55%, #4A280A 100%)';
+        if (fab) fab.style.background = 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)';
+      } else {
+        oBtn.className = 'h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition bg-emerald-500 text-slate-950 shadow-sm';
+        sBtn.className = 'h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-200 hover:bg-white/10';
+        if (header) header.style.background = 'linear-gradient(135deg, #0B1221 0%, #13213D 55%, #0F2D3A 100%)';
+        if (fab) fab.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
+      }
+    }
+
+    function getActiveTransactions(ym = activeMonthKey) {
+      const list = isSolar() ? (state.solarTransactions || []) : (state.transactions || []);
+      return list
+        .filter(t => getMonthKey(t.date) === ym)
+        .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+    }
+
+    function getActiveOpening(ym = activeMonthKey) {
+      const map = isSolar() ? (state.solarOpeningBalances || {}) : (state.openingBalances || {});
+      return Number(map[ym]) || 0;
+    }
+
     function computeSignature(data) {
       return JSON.stringify({
         t: data.transactions || [],
         o: data.openingBalances || {},
         c: data.categories || [],
-        u: data.currency || ''
+        u: data.currency || '',
+        st: data.solarTransactions || [],
+        so: data.solarOpeningBalances || {},
+        ss: data.solarSources || []
       });
     }
 
@@ -1214,6 +1379,13 @@ function doPost(e) {
         state.categories = mergeCategoryStyles(data.categories);
       }
       if (data.currency) state.currency = data.currency;
+      if (Array.isArray(data.solarTransactions)) state.solarTransactions = data.solarTransactions;
+      if (data.solarOpeningBalances && typeof data.solarOpeningBalances === 'object') {
+        state.solarOpeningBalances = { ...state.solarOpeningBalances, ...data.solarOpeningBalances };
+      }
+      if (Array.isArray(data.solarSources) && data.solarSources.length >= 1) {
+        state.solarSources = mergeSolarSourceStyles(data.solarSources);
+      }
       state.isSampleActive = state.transactions.some(t => String(t.id).startsWith('sample_'));
       saveState();
 
@@ -1504,16 +1676,38 @@ function doPost(e) {
 
     // ==================== SUMMARY & CHARTS ====================
     function renderSummary() {
-      const txs = getMonthTransactions();
-      const opening = Number(state.openingBalances[activeMonthKey]) || 0;
+      const solar = isSolar();
+      const txs = getActiveTransactions();
+      const opening = getActiveOpening();
       const totalIncome = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
       const totalExpense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
       const closing = opening + totalIncome - totalExpense;
       const available = opening + totalIncome;
       const ratio = available > 0 ? Math.min(100, Math.round((totalExpense / available) * 100)) : (totalExpense > 0 ? 100 : 0);
 
+      updateModuleSwitcherUI();
+
+      const heroCard = document.getElementById('heroBalanceCard');
+      if (heroCard) {
+        heroCard.className = solar
+          ? 'rounded-3xl bg-gradient-to-br from-[#1E1306] via-[#3A220A] to-[#522D0C] text-white p-5 shadow-card relative overflow-hidden transition-all'
+          : 'rounded-3xl bg-gradient-to-br from-slate-900 via-[#12203A] to-[#0C3532] text-white p-5 shadow-card relative overflow-hidden transition-all';
+      }
+
+      document.getElementById('kpiIncomeLabel').textContent = solar ? 'وارد السولار' : 'إجمالي المورد';
+      document.getElementById('kpiExpenseLabel').textContent = solar ? 'فواتير السولار' : 'إجمالي المصروف';
+      document.getElementById('quickAddIncomeLabel').textContent = solar ? 'تسجيل وارد سولار' : 'تسجيل مبلغ مورد';
+      document.getElementById('quickAddExpenseLabel').textContent = solar ? 'تسجيل فاتورة سولار' : 'تسجيل مصروف';
+      document.getElementById('quickAddExpenseBtn').className = solar
+        ? 'bg-amber-600 text-white rounded-2xl p-3 flex items-center justify-center gap-2 font-bold text-xs shadow-sm active:scale-[0.97] transition'
+        : 'bg-rose-600 text-white rounded-2xl p-3 flex items-center justify-center gap-2 font-bold text-xs shadow-sm active:scale-[0.97] transition';
+
+      document.getElementById('breakdownCardTitle').textContent = solar ? 'وارد السولار حسب المصدر' : 'ملخص المصروفات حسب الفئة';
+      document.getElementById('breakdownCardSubtitle').textContent = solar ? 'اضغط على أي مصدر لعرض حركاته في السجل' : 'اضغط على أي فئة لعرض تفاصيلها في السجل';
+      document.getElementById('donutChartTitle').textContent = solar ? 'توزيع وارد السولار حسب المصدر' : 'توزيع المصروفات البياني';
+
       document.getElementById('currentMonthLabel').textContent = fmtMonthLabel(activeMonthKey);
-      document.getElementById('monthTxCountLabel').textContent = `${txs.length} عملية مسجلة`;
+      document.getElementById('monthTxCountLabel').textContent = `${txs.length} ${solar ? 'حركة سولار' : 'عملية مسجلة'}`;
       document.getElementById('currencyLabelHero').textContent = state.currency;
       document.getElementById('amountCurrencyBadge').textContent = state.currency;
       document.getElementById('kpiClosingBalance').textContent = fmtNum(closing);
@@ -1536,15 +1730,19 @@ function doPost(e) {
         ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/25'
         : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/35';
 
-      document.getElementById('sampleBanner').classList.toggle('hidden', !state.isSampleActive || !isAdmin());
+      document.getElementById('sampleBanner').classList.toggle('hidden', !state.isSampleActive || !isAdmin() || solar);
 
       const catBadge = document.getElementById('categoryCountBadge');
-      if (catBadge) catBadge.textContent = `${state.categories.length} فئات`;
+      const breakdownItems = solar ? (state.solarSources || DEFAULT_SOLAR_SOURCES) : state.categories;
+      if (catBadge) catBadge.textContent = solar ? `${breakdownItems.length} مصادر` : `${breakdownItems.length} فئات`;
       const list = document.getElementById('categorySummaryList');
-      list.innerHTML = state.categories.map(cat => {
-        const catTxs = txs.filter(t => t.type === 'expense' && t.categoryId === cat.id);
+      list.innerHTML = breakdownItems.map(cat => {
+        const catTxs = solar
+          ? txs.filter(t => t.type === 'income' && (t.sourceId === cat.id || t.sourceName === cat.name))
+          : txs.filter(t => t.type === 'expense' && t.categoryId === cat.id);
         const sum = catTxs.reduce((s, t) => s + Number(t.amount), 0);
-        const pct = totalExpense > 0 ? Math.round((sum / totalExpense) * 100) : 0;
+        const denom = solar ? totalIncome : totalExpense;
+        const pct = denom > 0 ? Math.round((sum / denom) * 100) : 0;
         return `
           <button type="button" data-filter-cat="${cat.id}"
             class="w-full text-right rounded-2xl p-3 border transition active:scale-[0.98]"
@@ -1556,7 +1754,7 @@ function doPost(e) {
                 </div>
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(cat.name)}</div>
-                  <div class="text-[10px] text-slate-600">${catTxs.length} حركة • ${pct}% من المصروفات</div>
+                  <div class="text-[10px] text-slate-600">${catTxs.length} حركة • ${pct}% من ${solar ? 'الوارد' : 'المصروفات'}</div>
                 </div>
               </div>
               <div class="text-left shrink-0">
@@ -1585,17 +1783,22 @@ function doPost(e) {
 
     function renderCharts() {
       if (typeof Chart === 'undefined') return;
-      const txs = getMonthTransactions();
-      const opening = Number(state.openingBalances[activeMonthKey]) || 0;
+      const solar = isSolar();
+      const txs = getActiveTransactions();
+      const opening = getActiveOpening();
       const totalIncome = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
       const totalExpense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
       const closing = opening + totalIncome - totalExpense;
-      const catTotals = state.categories.map(cat =>
-        txs.filter(t => t.type === 'expense' && t.categoryId === cat.id).reduce((s, t) => s + Number(t.amount), 0)
+      const chartItems = solar ? (state.solarSources || DEFAULT_SOLAR_SOURCES) : state.categories;
+      const catTotals = chartItems.map(cat =>
+        solar
+          ? txs.filter(t => t.type === 'income' && (t.sourceId === cat.id || t.sourceName === cat.name)).reduce((s, t) => s + Number(t.amount), 0)
+          : txs.filter(t => t.type === 'expense' && t.categoryId === cat.id).reduce((s, t) => s + Number(t.amount), 0)
       );
+      const donutDenom = solar ? totalIncome : totalExpense;
 
       const emptyEl = document.getElementById('chartEmptyState');
-      if (totalExpense <= 0) {
+      if (donutDenom <= 0) {
         emptyEl.classList.remove('hidden');
         if (donutChart) { donutChart.destroy(); donutChart = null; }
       } else {
@@ -1604,10 +1807,10 @@ function doPost(e) {
         donutChart = new Chart(document.getElementById('expenseDonutChart'), {
           type: 'doughnut',
           data: {
-            labels: state.categories.map(c => c.name),
+            labels: chartItems.map(c => c.name),
             datasets: [{
               data: catTotals,
-              backgroundColor: state.categories.map(c => c.color),
+              backgroundColor: chartItems.map(c => c.color),
               borderColor: '#FFFFFF',
               borderWidth: 3,
               hoverOffset: 6
@@ -1633,7 +1836,7 @@ function doPost(e) {
       barChart = new Chart(document.getElementById('cashflowBarChart'), {
         type: 'bar',
         data: {
-          labels: ['بداية الشهر', 'إجمالي المورد', 'المصروفات', 'المرحل'],
+          labels: solar ? ['بداية الشهر', 'وارد السولار', 'فواتير السولار', 'المرحل'] : ['بداية الشهر', 'إجمالي المورد', 'المصروفات', 'المرحل'],
           datasets: [{
             data: [opening, totalIncome, totalExpense, Math.max(0, closing)],
             backgroundColor: ['#F59E0B', '#10B981', '#F43F5E', '#0F172A'],
@@ -1661,30 +1864,77 @@ function doPost(e) {
       const card = document.getElementById('entryCard');
       const expBtn = document.getElementById('modeExpenseBtn');
       const incBtn = document.getElementById('modeIncomeBtn');
+      const solar = isSolar();
       const expFields = document.getElementById('expenseFields');
       const incFields = document.getElementById('incomeFields');
+      const sExpFields = document.getElementById('solarExpenseFields');
+      const sIncFields = document.getElementById('solarIncomeFields');
       const saveBtn = document.getElementById('saveEntryBtn');
       const saveLabel = document.getElementById('saveEntryBtnLabel');
 
-      if (entryMode === 'expense') {
-        const cat = getCategory(selectedCategoryId);
-        expBtn.className = 'h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm transition';
-        incBtn.className = 'h-10 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-500 transition';
-        expFields.classList.remove('hidden');
-        incFields.classList.add('hidden');
-        card.style.borderColor = cat.color + '66';
-        saveBtn.style.background = cat.color;
-        saveLabel.textContent = editingTxId ? 'تحديث المصروف في الشيت' : `حفظ مصروف (${cat.name})`;
+      document.getElementById('modeExpenseLabel').textContent = solar ? 'فاتورة سولار' : 'مصروف';
+      document.getElementById('modeIncomeLabel').textContent = solar ? 'وارد سولار' : 'مبلغ وارد (مورد)';
+      expFields.classList.add('hidden');
+      incFields.classList.add('hidden');
+      sExpFields.classList.add('hidden');
+      sIncFields.classList.add('hidden');
+
+      if (solar) {
+        if (entryMode === 'expense') {
+          expBtn.className = 'h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-amber-600 text-white shadow-sm transition';
+          incBtn.className = 'h-10 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-500 transition';
+          sExpFields.classList.remove('hidden');
+          card.style.borderColor = '#D9770688';
+          saveBtn.style.background = '#D97706';
+          saveLabel.textContent = editingTxId ? 'تحديث فاتورة السولار' : 'حفظ فاتورة سولار';
+        } else {
+          const src = getSolarSource(selectedSolarSourceId);
+          incBtn.className = 'h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow-sm transition';
+          expBtn.className = 'h-10 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-500 transition';
+          sIncFields.classList.remove('hidden');
+          card.style.borderColor = (src ? src.color : '#10B981') + '88';
+          saveBtn.style.background = src ? src.color : '#059669';
+          saveLabel.textContent = editingTxId ? 'تحديث وارد السولار' : `حفظ وارد (${src ? src.name : ''})`;
+          const sRec = document.getElementById('solarReceiverInput');
+          if (!sRec.value && state.currentUser) sRec.value = state.currentUser.name;
+        }
+
+        // Solar Source Picker Grid
+        const sGrid = document.getElementById('solarSourcePickerGrid');
+        const sources = state.solarSources || DEFAULT_SOLAR_SOURCES;
+        sGrid.innerHTML = sources.map(src => {
+          const sel = src.id === selectedSolarSourceId;
+          return `
+            <button type="button" data-pick-src="${src.id}"
+              class="rounded-2xl px-3 py-2.5 border-2 flex items-center justify-between transition active:scale-[0.98]"
+              style="background:${sel ? src.bg : '#F8FAFC'}; border-color:${sel ? src.color : '#E2E8F0'};">
+              <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(src.name)}</span>
+              <span class="w-4 h-4 rounded-full shrink-0" style="background:${sel ? src.color : '#CBD5E1'};"></span>
+            </button>
+          `;
+        }).join('');
+        sGrid.querySelectorAll('[data-pick-src]').forEach(btn => {
+          btn.addEventListener('click', () => { selectedSolarSourceId = btn.dataset.pickSrc; renderEntryForm(); });
+        });
       } else {
-        incBtn.className = 'h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow-sm transition';
-        expBtn.className = 'h-10 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-500 transition';
-        expFields.classList.add('hidden');
-        incFields.classList.remove('hidden');
-        card.style.borderColor = '#10B98166';
-        saveBtn.style.background = '#059669';
-        saveLabel.textContent = editingTxId ? 'تحديث المبلغ الوارد في الشيت' : 'حفظ مبلغ وارد (مورد)';
-        const recInput = document.getElementById('incomeReceiverInput');
-        if (!recInput.value && state.currentUser) recInput.value = state.currentUser.name;
+        if (entryMode === 'expense') {
+          const cat = getCategory(selectedCategoryId);
+          expBtn.className = 'h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-slate-900 shadow-sm transition';
+          incBtn.className = 'h-10 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-500 transition';
+          expFields.classList.remove('hidden');
+          card.style.borderColor = cat.color + '66';
+          saveBtn.style.background = cat.color;
+          saveLabel.textContent = editingTxId ? 'تحديث المصروف في الشيت' : `حفظ مصروف (${cat.name})`;
+        } else {
+          incBtn.className = 'h-10 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow-sm transition';
+          expBtn.className = 'h-10 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-500 transition';
+          incFields.classList.remove('hidden');
+          card.style.borderColor = '#10B98166';
+          saveBtn.style.background = '#059669';
+          saveLabel.textContent = editingTxId ? 'تحديث المبلغ الوارد في الشيت' : 'حفظ مبلغ وارد (مورد)';
+          const recInput = document.getElementById('incomeReceiverInput');
+          if (!recInput.value && state.currentUser) recInput.value = state.currentUser.name;
+        }
       }
 
       document.getElementById('editingNotice').classList.toggle('hidden', !editingTxId);
@@ -1750,13 +2000,21 @@ function doPost(e) {
 
     // ==================== LEDGER ====================
     function renderLedger() {
+      const solar = isSolar();
       const filtersEl = document.getElementById('ledgerFilters');
-      const filterItems = [
-        { id: 'all', label: 'الكل', color: '#0F172A' },
-        { id: 'income', label: 'مبالغ واردة', color: '#059669' },
-        { id: 'expense', label: 'كل المصروفات', color: '#E11D48' },
-        ...state.categories.map(c => ({ id: c.id, label: c.name, color: c.color }))
-      ];
+      const filterItems = solar
+        ? [
+            { id: 'all', label: 'الكل', color: '#1E1306' },
+            { id: 'income', label: 'وارد السولار', color: '#059669' },
+            { id: 'expense', label: 'فواتير السولار', color: '#D97706' },
+            ...(state.solarSources || DEFAULT_SOLAR_SOURCES).map(s => ({ id: s.id, label: s.name, color: s.color }))
+          ]
+        : [
+            { id: 'all', label: 'الكل', color: '#0F172A' },
+            { id: 'income', label: 'مبالغ واردة', color: '#059669' },
+            { id: 'expense', label: 'كل المصروفات', color: '#E11D48' },
+            ...state.categories.map(c => ({ id: c.id, label: c.name, color: c.color }))
+          ];
 
       filtersEl.innerHTML = filterItems.map(f => {
         const active = ledgerFilter === f.id;
@@ -1773,15 +2031,19 @@ function doPost(e) {
       });
 
       const q = (document.getElementById('ledgerSearchInput').value || '').trim().toLowerCase();
-      let txs = getMonthTransactions();
+      let txs = getActiveTransactions();
       if (ledgerFilter === 'income') txs = txs.filter(t => t.type === 'income');
       else if (ledgerFilter === 'expense') txs = txs.filter(t => t.type === 'expense');
-      else if (ledgerFilter !== 'all') txs = txs.filter(t => t.type === 'expense' && t.categoryId === ledgerFilter);
+      else if (ledgerFilter !== 'all') {
+        txs = solar
+          ? txs.filter(t => t.type === 'income' && (t.sourceId === ledgerFilter || t.sourceName === getSolarSource(ledgerFilter).name))
+          : txs.filter(t => t.type === 'expense' && t.categoryId === ledgerFilter);
+      }
 
       if (q) {
         txs = txs.filter(t => {
-          const cat = t.type === 'expense' ? getCategory(t.categoryId).name : 'مورد وارد';
-          return [t.company, t.receiver, t.details, t.recipient, t.createdBy, cat, String(t.amount)]
+          const tag = solar ? (t.sourceName || t.vehicle || 'سولار') : (t.type === 'expense' ? getCategory(t.categoryId).name : 'مورد وارد');
+          return [t.company, t.receiver, t.details, t.recipient, t.createdBy, t.vehicle, t.station, t.notes, tag, String(t.amount)]
             .filter(Boolean).join(' ').toLowerCase().includes(q);
         });
       }
@@ -1804,6 +2066,59 @@ function doPost(e) {
       }
 
       list.innerHTML = txs.map(tx => {
+        if (solar) {
+          if (tx.type === 'income') {
+            const src = getSolarSource(tx.sourceId);
+            return `
+              <div class="rounded-2xl p-3.5 border shadow-sm" style="background:${src.bg}; border-color:${src.border}; border-right: 5px solid ${src.color};">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 mt-0.5" style="background:${src.color};">
+                      <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-slate-900 truncate">مصدر: ${escapeHtml(tx.sourceName || src.name)}</div>
+                      <div class="text-[11px] text-slate-700 mt-0.5">المستلم: ${escapeHtml(tx.receiver || '-')}${tx.notes ? ' • ' + escapeHtml(tx.notes) : ''}</div>
+                      <div class="text-[10px] text-slate-600 mt-1">${formatArabicDate(tx.date)} • بواسطة ${escapeHtml(tx.createdBy || '-')}</div>
+                    </div>
+                  </div>
+                  <div class="text-left shrink-0">
+                    <div class="text-sm font-extrabold text-emerald-700 num-tabular">+${fmtNum(tx.amount)}</div>
+                    <div class="text-[10px] font-bold" style="color:${src.color};">وارد سولار</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 mt-2.5 pt-2 border-t" style="border-color:${src.border};">
+                  <button type="button" data-edit-tx="${tx.id}" class="px-2.5 py-1 rounded-lg bg-white/85 text-slate-700 text-[10px] font-bold flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3"></i> تعديل</button>
+                  <button type="button" data-del-tx="${tx.id}" class="px-2.5 py-1 rounded-lg bg-white/85 text-rose-600 text-[10px] font-bold flex items-center gap-1"><i data-lucide="trash-2" class="w-3 h-3"></i> حذف</button>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="rounded-2xl p-3.5 border shadow-sm" style="background:#FFFBEB; border-color:#FDE68A; border-right: 5px solid #D97706;">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="fuel" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(tx.vehicle || tx.details || 'فاتورة سولار')}</div>
+                    <div class="text-[11px] text-amber-900 mt-0.5">${tx.liters ? `${tx.liters} لتر` : ''}${tx.liters && tx.station ? ' • ' : ''}${tx.station ? escapeHtml(tx.station) : ''}${!tx.liters && !tx.station && tx.details ? escapeHtml(tx.details) : ''}</div>
+                    <div class="text-[10px] text-slate-600 mt-1">${formatArabicDate(tx.date)} • ${tx.recipient ? 'المستلم: ' + escapeHtml(tx.recipient) : 'بواسطة ' + escapeHtml(tx.createdBy || '-')}</div>
+                  </div>
+                </div>
+                <div class="text-left shrink-0">
+                  <div class="text-sm font-extrabold text-amber-700 num-tabular">-${fmtNum(tx.amount)}</div>
+                  <div class="text-[10px] font-bold text-amber-600">فاتورة سولار</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-1.5 mt-2.5 pt-2 border-t border-amber-200/80">
+                <button type="button" data-edit-tx="${tx.id}" class="px-2.5 py-1 rounded-lg bg-white/85 text-slate-700 text-[10px] font-bold flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3"></i> تعديل</button>
+                <button type="button" data-del-tx="${tx.id}" class="px-2.5 py-1 rounded-lg bg-white/85 text-rose-600 text-[10px] font-bold flex items-center gap-1"><i data-lucide="trash-2" class="w-3 h-3"></i> حذف</button>
+              </div>
+            </div>
+          `;
+        }
         if (tx.type === 'income') {
           return `
             <div class="rounded-2xl p-3.5 border shadow-sm" style="background:#ECFDF5; border-color:#A7F3D0;">
@@ -1859,13 +2174,26 @@ function doPost(e) {
       }).join('');
 
       list.querySelectorAll('[data-edit-tx]').forEach(b => b.addEventListener('click', () => {
-        const tx = state.transactions.find(x => x.id === b.dataset.editTx);
+        const pool = isSolar() ? (state.solarTransactions || []) : state.transactions;
+        const tx = pool.find(x => x.id === b.dataset.editTx);
         if (!tx) return;
         editingTxId = tx.id;
         entryMode = tx.type;
         document.getElementById('amountInput').value = tx.amount;
         document.getElementById('dateInput').value = tx.date;
-        if (tx.type === 'expense') {
+        if (isSolar()) {
+          if (tx.type === 'income') {
+            selectedSolarSourceId = tx.sourceId || selectedSolarSourceId;
+            document.getElementById('solarReceiverInput').value = tx.receiver || '';
+            document.getElementById('solarNotesInput').value = tx.notes || '';
+          } else {
+            document.getElementById('solarVehicleInput').value = tx.vehicle || '';
+            document.getElementById('solarLitersInput').value = tx.liters || '';
+            document.getElementById('solarStationInput').value = tx.station || '';
+            document.getElementById('solarDetailsInput').value = tx.details || '';
+            document.getElementById('solarRecipientInput').value = tx.recipient || '';
+          }
+        } else if (tx.type === 'expense') {
           selectedCategoryId = tx.categoryId;
           document.getElementById('expenseDetailsInput').value = tx.details || '';
           document.getElementById('expenseRecipientInput').value = tx.recipient || '';
@@ -1927,6 +2255,40 @@ function doPost(e) {
       });
 
       lucide.createIcons({ nodes: [list] });
+
+      // Render Solar Funding Sources list
+      const sList = document.getElementById('solarSourcesSettingsList');
+      const sBadge = document.getElementById('solarSourceCountBadge');
+      const srcs = state.solarSources || DEFAULT_SOLAR_SOURCES;
+      if (sBadge) sBadge.textContent = `${srcs.length} مصادر`;
+      if (sList) {
+        sList.innerHTML = srcs.map((s, idx) => `
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-white" style="background:${s.color};">
+              <i data-lucide="fuel" class="w-3.5 h-3.5"></i>
+            </span>
+            <input type="text" data-solar-src-idx="${idx}" value="${escapeHtml(s.name)}"
+              class="flex-1 h-9 rounded-xl bg-amber-50/40 border border-amber-200 px-3 text-xs font-bold focus:outline-none focus:border-amber-500" />
+            <button type="button" data-del-solar-idx="${idx}" title="حذف المصدر"
+              class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 active:scale-95 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+        sList.querySelectorAll('[data-del-solar-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.solarSources.length <= 1) return showToast('يجب الإبقاء على مصدر واحد على الأقل', 'error');
+            const idx = Number(btn.dataset.delSolarIdx);
+            const removed = state.solarSources[idx];
+            state.solarSources.splice(idx, 1);
+            if (removed && selectedSolarSourceId === removed.id) selectedSolarSourceId = state.solarSources[0].id;
+            saveState();
+            renderAll();
+            showToast('تم حذف المصدر — اضغط حفظ وتحديث مصادر السولار');
+          });
+        });
+        lucide.createIcons({ nodes: [sList] });
+      }
     }
 
     function renderAll() {
@@ -2179,6 +2541,21 @@ function doPost(e) {
         renderLoginState();
       });
 
+      // Module Switcher (Admin only)
+      document.getElementById('switchOfficeBtn').addEventListener('click', () => {
+        activeModule = 'office';
+        ledgerFilter = 'all';
+        editingTxId = null;
+        renderAll();
+      });
+      document.getElementById('switchSolarBtn').addEventListener('click', () => {
+        if (!isAdmin()) return;
+        activeModule = 'solar';
+        ledgerFilter = 'all';
+        editingTxId = null;
+        renderAll();
+      });
+
       // Header buttons
       document.getElementById('syncHeaderBtn').addEventListener('click', () => switchTab('sync'));
       document.getElementById('refreshNowBtn').addEventListener('click', () => pullFromSheet(true));
@@ -2255,78 +2632,110 @@ function doPost(e) {
         const date = document.getElementById('dateInput').value || getTodayISO();
         const userName = state.currentUser ? state.currentUser.name : 'مستخدم';
 
-        const txData = entryMode === 'income'
-          ? {
-              type: 'income',
-              amount,
-              date,
-              company: document.getElementById('incomeCompanyInput').value.trim(),
-              receiver: document.getElementById('incomeReceiverInput').value.trim() || userName,
-              createdBy: userName
-            }
-          : {
-              type: 'expense',
-              amount,
-              date,
-              categoryId: selectedCategoryId,
-              details: document.getElementById('expenseDetailsInput').value.trim(),
-              recipient: document.getElementById('expenseRecipientInput').value.trim(),
-              createdBy: userName
-            };
-
+        const solar = isSolar();
         let savedTx;
-        if (editingTxId) {
-          const idx = state.transactions.findIndex(t => t.id === editingTxId);
-          if (idx > -1) {
-            state.transactions[idx] = { ...state.transactions[idx], ...txData };
-            savedTx = state.transactions[idx];
+        if (solar) {
+          const src = getSolarSource(selectedSolarSourceId);
+          const sTxData = entryMode === 'income'
+            ? {
+                type: 'income',
+                amount,
+                date,
+                sourceId: src.id,
+                sourceName: src.name,
+                receiver: document.getElementById('solarReceiverInput').value.trim() || userName,
+                notes: document.getElementById('solarNotesInput').value.trim(),
+                createdBy: userName
+              }
+            : {
+                type: 'expense',
+                amount,
+                date,
+                vehicle: document.getElementById('solarVehicleInput').value.trim(),
+                liters: document.getElementById('solarLitersInput').value.trim(),
+                station: document.getElementById('solarStationInput').value.trim(),
+                details: document.getElementById('solarDetailsInput').value.trim(),
+                recipient: document.getElementById('solarRecipientInput').value.trim(),
+                createdBy: userName
+              };
+          if (editingTxId) {
+            const idx = state.solarTransactions.findIndex(t => t.id === editingTxId);
+            if (idx > -1) { state.solarTransactions[idx] = { ...state.solarTransactions[idx], ...sTxData }; savedTx = state.solarTransactions[idx]; }
+            editingTxId = null;
+          } else {
+            savedTx = { id: 'slr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...sTxData, createdAt: new Date().toISOString() };
+            state.solarTransactions.push(savedTx);
           }
-          editingTxId = null;
         } else {
-          savedTx = {
-            id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            ...txData,
-            createdAt: new Date().toISOString()
-          };
-          state.transactions.push(savedTx);
-          state.isSampleActive = state.transactions.some(t => String(t.id).startsWith('sample_'));
+          const txData = entryMode === 'income'
+            ? {
+                type: 'income',
+                amount,
+                date,
+                company: document.getElementById('incomeCompanyInput').value.trim(),
+                receiver: document.getElementById('incomeReceiverInput').value.trim() || userName,
+                createdBy: userName
+              }
+            : {
+                type: 'expense',
+                amount,
+                date,
+                categoryId: selectedCategoryId,
+                details: document.getElementById('expenseDetailsInput').value.trim(),
+                recipient: document.getElementById('expenseRecipientInput').value.trim(),
+                createdBy: userName
+              };
+          if (editingTxId) {
+            const idx = state.transactions.findIndex(t => t.id === editingTxId);
+            if (idx > -1) { state.transactions[idx] = { ...state.transactions[idx], ...txData }; savedTx = state.transactions[idx]; }
+            editingTxId = null;
+          } else {
+            savedTx = { id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...txData, createdAt: new Date().toISOString() };
+            state.transactions.push(savedTx);
+            state.isSampleActive = state.transactions.some(t => String(t.id).startsWith('sample_'));
+          }
         }
 
         activeMonthKey = getMonthKey(date);
         saveState();
-        document.getElementById('amountInput').value = '';
-        document.getElementById('expenseDetailsInput').value = '';
-        document.getElementById('expenseRecipientInput').value = '';
-        document.getElementById('incomeCompanyInput').value = '';
+        ['amountInput', 'expenseDetailsInput', 'expenseRecipientInput', 'incomeCompanyInput', 'solarVehicleInput', 'solarLitersInput', 'solarStationInput', 'solarDetailsInput', 'solarRecipientInput', 'solarNotesInput'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.value = '';
+        });
         document.getElementById('dateInput').value = getTodayISO();
         document.getElementById('datePickerWrap').classList.add('hidden');
         renderAll();
         switchTab('summary');
 
         if (savedTx && hasLiveBackend()) {
-          const catName = savedTx.type === 'expense' ? getCategory(savedTx.categoryId).name : '';
-          const ok = await pushActionToSheet({ action: 'upsertTx', tx: savedTx, categoryName: catName });
-          if (ok) showToast('تم الحفظ والتحديث في Google Sheets تلقائياً ✓');
+          if (solar) {
+            const ok = await pushActionToSheet({ action: 'upsertSolarTx', tx: savedTx, sourceName: savedTx.sourceName || '' });
+            if (ok) showToast('تم الحفظ في شيت السولار تلقائياً ✓');
+          } else {
+            const catName = savedTx.type === 'expense' ? getCategory(savedTx.categoryId).name : '';
+            const ok = await pushActionToSheet({ action: 'upsertTx', tx: savedTx, categoryName: catName });
+            if (ok) showToast('تم الحفظ والتحديث في Google Sheets تلقائياً ✓');
+          }
         } else {
-          showToast(entryMode === 'income' ? 'تم تسجيل المبلغ الوارد محلياً ✓' : 'تم تسجيل المصروف محلياً ✓');
+          showToast('تم الحفظ محلياً ✓');
         }
       });
 
       // Opening Balance Modal
       document.getElementById('editOpeningBtn').addEventListener('click', () => {
         if (!isAdmin()) return;
-        document.getElementById('openingModalMonthLabel').textContent = `رصيد بداية شهر ${fmtMonthLabel(activeMonthKey)}:`;
-        document.getElementById('openingBalanceInput').value = state.openingBalances[activeMonthKey] ?? 0;
+        document.getElementById('openingModalMonthLabel').textContent = `رصيد بداية شهر ${fmtMonthLabel(activeMonthKey)} (${isSolar() ? 'السولار' : 'المكتب'}):`;
+        document.getElementById('openingBalanceInput').value = getActiveOpening();
         document.getElementById('openingModal').classList.add('open');
       });
       document.getElementById('saveOpeningBtn').addEventListener('click', async () => {
         const val = parseFloat(document.getElementById('openingBalanceInput').value);
         const amount = isNaN(val) ? 0 : val;
-        state.openingBalances[activeMonthKey] = amount;
+        if (isSolar()) state.solarOpeningBalances[activeMonthKey] = amount;
+        else state.openingBalances[activeMonthKey] = amount;
         saveState();
         document.getElementById('openingModal').classList.remove('open');
         renderSummary();
-        if (hasLiveBackend()) await pushActionToSheet({ action: 'setOpening', month: activeMonthKey, amount });
+        if (hasLiveBackend()) await pushActionToSheet({ action: isSolar() ? 'setSolarOpening' : 'setOpening', month: activeMonthKey, amount });
         showToast('تم تحديث رصيد بداية الشهر');
       });
 
@@ -2334,12 +2743,13 @@ function doPost(e) {
       document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
         if (!pendingDeleteId) return;
         const delId = pendingDeleteId;
-        state.transactions = state.transactions.filter(t => t.id !== delId);
+        if (isSolar()) state.solarTransactions = state.solarTransactions.filter(t => t.id !== delId);
+        else state.transactions = state.transactions.filter(t => t.id !== delId);
         pendingDeleteId = null;
         saveState();
         document.getElementById('deleteModal').classList.remove('open');
         renderAll();
-        if (hasLiveBackend()) await pushActionToSheet({ action: 'deleteTx', id: delId });
+        if (hasLiveBackend()) await pushActionToSheet({ action: isSolar() ? 'deleteSolarTx' : 'deleteTx', id: delId });
         showToast('تم حذف العملية');
       });
 
@@ -2393,6 +2803,33 @@ function doPost(e) {
         renderAll();
         if (hasLiveBackend()) await pushActionToSheet({ action: 'setSettings', currency: state.currency, categories: state.categories });
         showToast('تم حفظ وتحديث أسماء الفئات');
+      });
+
+      // Add & Save Solar Funding Sources
+      document.getElementById('addSolarSourceBtn').addEventListener('click', () => {
+        const inp = document.getElementById('newSolarSourceInput');
+        const name = inp.value.trim();
+        if (!name) return showToast('أدخل اسم المصدر الجديد أولاً', 'error');
+        const preset = CATEGORY_PALETTE[state.solarSources.length % CATEGORY_PALETTE.length];
+        state.solarSources.push({ id: 'src_' + Date.now().toString(36), name, ...preset, icon: 'fuel' });
+        inp.value = '';
+        saveState();
+        renderAll();
+        showToast('تمت إضافة المصدر — اضغط حفظ وتحديث مصادر السولار');
+      });
+      document.getElementById('newSolarSourceInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('addSolarSourceBtn').click(); }
+      });
+      document.getElementById('saveSolarSourcesBtn').addEventListener('click', async () => {
+        document.querySelectorAll('[data-solar-src-idx]').forEach(inp => {
+          const idx = Number(inp.dataset.solarSrcIdx);
+          const v = inp.value.trim();
+          if (v && state.solarSources[idx]) state.solarSources[idx].name = v;
+        });
+        saveState();
+        renderAll();
+        if (hasLiveBackend()) await pushActionToSheet({ action: 'setSolarSettings', solarSources: state.solarSources });
+        showToast('تم حفظ وتحديث مصادر السولار في الشيت ✓');
       });
 
       document.addEventListener('visibilitychange', () => {
